@@ -13,13 +13,15 @@ A free-first, Android-first audiobook creator for NGO-approved books and learnin
 - Never assume that an open-source engine automatically makes every voice model or book free to redistribute.
 
 ## Current status
-This repository is the project foundation and implementation plan. It is **not yet an installable APK**. The next milestone is a minimal Android app that can load/paste text, choose an installed voice, synthesize a short sample offline, and save audio.
+The repository now contains an initial Android prototype and an automated GitHub Actions APK build. The first prototype uses the Android system Text-to-Speech engine and saves WAV files. It only selects voices marked as not requiring a network connection. This is a practical phone-first test harness, not yet the final high-quality offline engine.
 
 ## Proposed technology
 - **Android app:** Kotlin + Jetpack Compose.
-- **Speech runtime:** sherpa-onnx Android runtime, with compatible local TTS models.
+- **Prototype speech runtime:** Android system TextToSpeech, restricted to installed voices marked offline. This avoids paid APIs and proves the end-to-end phone workflow.
+- **Planned speech runtime:** sherpa-onnx Android runtime, with compatible local TTS models, after exact Hindi/English models and licenses are validated.
 - **Initial model investigation:** Piper-compatible Hindi and English voices, plus other sherpa-onnx-supported models if they provide better quality and licensing.
-- **Audio export:** M4A/AAC as the first Android-native export target; MP3 can be added with a compatible encoder.
+- **Prototype audio export:** WAV.
+- **Planned audio export:** M4A/AAC, then MP3 after adding and testing an encoder.
 - **Storage:** Android app-private storage and user-selected export folder.
 
 No model is bundled until its model card, dataset lineage, attribution, and redistribution terms have been checked.
@@ -40,10 +42,11 @@ Only use books and recordings that the NGO has permission to convert and distrib
 ## Development milestones
 - [x] Create project repository and define free-first scope.
 - [ ] Verify Android-compatible Hindi and English model options and their licenses.
-- [ ] Build Android app shell and local project storage.
+- [x] Build initial Android app shell and local speech generation flow.
+- [ ] Add persistent audiobook project and chapter storage.
 - [ ] Add text import/paste and chapter splitting.
 - [ ] Integrate offline TTS and voice preview.
-- [ ] Add M4A export and chapter playback.
+- [ ] Add chapter playback and M4A export.
 - [ ] Add MP3 export, long-book reliability, and accessibility testing.
 - [ ] Produce a signed APK and simple phone installation guide.
 
@@ -55,3 +58,10 @@ Only use books and recordings that the NGO has permission to convert and distrib
 
 ## License
 Project source licensing will be selected before public release. Third-party engines, models, datasets, and books retain their own licenses and permissions.
+
+
+## Build the APK
+
+Every push to `main` triggers the GitHub Actions workflow **Build Android APK**. The debug APK is uploaded as an artifact named `ngo-audiobook-ai-debug` and is retained for 14 days. Open the repository's **Actions** tab, select the latest successful run, and download the artifact.
+
+The prototype currently exports WAV, not MP3/M4A. Do not treat this first build as the final audiobook publishing release.
