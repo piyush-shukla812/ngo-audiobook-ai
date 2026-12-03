@@ -1,4 +1,5 @@
 name: Build Android APK
+# Build the latest main branch after app source updates.
 on:
   workflow_dispatch:
   push:
