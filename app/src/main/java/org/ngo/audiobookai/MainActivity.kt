@@ -30,9 +30,6 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private var generatedFile: File? = null
     private var player: MediaPlayer? = null
 
-    private val saveAudio = registerForActivityResult(
-        android.app.ActivityResultContracts.CreateDocument("audio/wav")
-    ) { uri -> if (uri != null) copyAudioTo(uri) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,7 +79,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         content.addView(generateButton, matchWrap())
         playButton = button("Play generated audio") { playAudio() }.apply { isEnabled = false }
         content.addView(playButton, matchWrap())
-        saveButton = button("Save WAV audio") { saveAudio.launch("ngo-audiobook.wav") }
+        saveButton = button("Save WAV audio") { requestSaveAudio() }
             .apply { isEnabled = false }
         content.addView(saveButton, matchWrap())
         status = TextView(this).apply {
@@ -185,8 +182,9 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         saveButton.isEnabled = false
         generateButton.isEnabled = false
         status.text = "Starting local speech generation…"
-        val result = tts.synthesizeToFile(text, Bundle(),
-            output, "audiobook-" + System.currentTimeMillis())
+        val params = HashMap<String, String>()
+        val result = tts.synthesizeToFile(text, params,
+            output.absolutePath, "audiobook-" + System.currentTimeMillis())
         if (result == TextToSpeech.ERROR) {
             generateButton.isEnabled = true
             status.text = "The speech engine rejected this passage."
@@ -205,6 +203,23 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 start()
             }
         } catch (e: Exception) { toast("Could not play this audio file.") }
+    }
+
+    @Deprecated("Deprecated in Android API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 41 && resultCode == Activity.RESULT_OK && data?.data != null) {
+            copyAudioTo(data.data!!)
+        }
+    }
+
+    private fun requestSaveAudio() {
+        val intent = android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(android.content.Intent.CATEGORY_OPENABLE)
+            type = "audio/wav"
+            putExtra(android.content.Intent.EXTRA_TITLE, "ngo-audiobook.wav")
+        }
+        startActivityForResult(intent, 41)
     }
 
     private fun copyAudioTo(uri: Uri) {
